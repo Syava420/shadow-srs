@@ -9,7 +9,7 @@
 
 ## Запуск / установка
 - Локально: из папки `shadow-srs` → `npm run dev` (или статическая сборка `npm run build` в `out/`).
-- Прод: автоматический деплой через `.github/workflows/deploy-pages.yml` при пуше в `main`.
+- Прод: ветка `gh-pages` (GitHub Pages legacy build, `.nojekyll`), URL: `https://syava420.github.io/shadow-srs/` (работает без VPN, бесплатно, без пауз).
 
 ## Полезные заметки
 - Активная стартовая колода: `LiveSpeedy — Топ-100 слов` (`src/data/live-speedy-100.json`), озвучка лежит локально в `public/audio/ls-001.mp3` … `ls-100.mp3` (~986 КБ, 0 мс, работает офлайн).
