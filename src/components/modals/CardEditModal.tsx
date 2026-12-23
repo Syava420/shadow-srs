@@ -71,6 +71,7 @@ const CardEditModalInner: React.FC<Omit<CardEditModalProps, 'isOpen'>> = ({
       transcription: transcription.trim() || undefined,
       gloss: gloss.trim() || undefined,
       imageUrl: imageUrl.trim() || undefined,
+      audioUrl: back.trim() === cardToEdit?.back ? cardToEdit?.audioUrl : undefined,
       fsrsCard: cardToEdit?.fsrsCard || createNewFSRSCard(),
       createdAt: cardToEdit?.createdAt || Date.now(),
       lastStudiedAt: cardToEdit?.lastStudiedAt,
@@ -87,6 +88,7 @@ const CardEditModalInner: React.FC<Omit<CardEditModalProps, 'isOpen'>> = ({
       accent: settings?.voiceAccent,
       gender: settings?.voiceGender,
       rate: (settings?.speechRate ?? 1.0) * rateMultiplier,
+      audioUrl: back.trim() === cardToEdit?.back ? cardToEdit?.audioUrl : undefined,
     });
   };
 

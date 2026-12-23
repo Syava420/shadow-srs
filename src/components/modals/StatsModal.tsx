@@ -82,7 +82,7 @@ export const StatsModal: React.FC<StatsModalProps> = ({
     winrateSubtext = 'нет повторений';
   }
 
-  const masteredCount = cards.filter((c) => calculateMasteryPercent(c) >= 90).length;
+  const masteredCount = cards.filter((c) => calculateMasteryPercent(c) >= 75).length;
 
   return (
     <ModalDialog
@@ -192,7 +192,7 @@ export const StatsModal: React.FC<StatsModalProps> = ({
               <span>Закреплено</span>
             </div>
             <div className="text-base font-bold text-zinc-100 font-mono tabular-nums">
-              {masteredCount} <span className="text-xs text-zinc-500 font-normal">фраз</span>
+              {masteredCount} <span className="text-xs text-zinc-500 font-normal">слов</span>
             </div>
           </div>
 

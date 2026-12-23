@@ -42,7 +42,7 @@ const SettingsModalInner: React.FC<Omit<SettingsModalProps, 'isOpen'>> = ({
         : 'Awesome! I gotta run right now, see you later!',
       {
         accent: localSettings.voiceAccent,
-        gender: localSettings.voiceGender || 'female',
+        gender: localSettings.voiceGender || 'male',
         rate: localSettings.speechRate,
       }
     );
@@ -211,7 +211,7 @@ const SettingsModalInner: React.FC<Omit<SettingsModalProps, 'isOpen'>> = ({
             type="button"
             onClick={() => setLocalSettings({ ...localSettings, voiceGender: 'female' })}
             className={`py-2 px-3 rounded-xl border transition-colors cursor-pointer text-left ${
-              (localSettings.voiceGender ?? 'female') === 'female'
+              (localSettings.voiceGender ?? 'male') === 'female'
                 ? 'bg-zinc-800 border-white/15 text-zinc-100'
                 : 'bg-zinc-950 border-white/[0.06] text-zinc-400 hover:text-zinc-200'
             }`}
@@ -336,7 +336,7 @@ const SettingsModalInner: React.FC<Omit<SettingsModalProps, 'isOpen'>> = ({
         <button
           type="button"
           onClick={() => {
-            if (confirm('Сбросить все колоды и карточки к стартовому демо?')) {
+            if (confirm('Сбросить все колоды и карточки к стартовой колоде LiveSpeedy (100 слов)?')) {
               onResetAll();
               onClose();
             }

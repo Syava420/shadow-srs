@@ -4,6 +4,7 @@ import {
   isCardNew,
   calculateMasteryPercent,
   calculateRetrievability,
+  wasFirstStudiedToday,
   State,
 } from '@/lib/fsrs';
 import { getLocalDateString } from '@/lib/date-utils';
@@ -49,12 +50,7 @@ export function buildStudyQueue(
 
   const newCards = cards.filter(isCardNew);
   const todayStr = getLocalDateString();
-  const newLearnedToday = cards.filter(
-    (c) =>
-      c.fsrsCard?.reps === 1 &&
-      c.lastStudiedAt &&
-      getLocalDateString(new Date(c.lastStudiedAt)) === todayStr
-  ).length;
+  const newLearnedToday = cards.filter((c) => wasFirstStudiedToday(c, todayStr)).length;
 
   const remainingNewToday = Math.max(0, effectiveDailyNewLimit - newLearnedToday);
   const dailyReviewLimit = settings.dailyReviewLimit ?? 100;

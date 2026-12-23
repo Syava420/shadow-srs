@@ -1,5 +1,5 @@
 // Service Worker for ShadowSRS PWA Offline Support (supports subpath hosting like GitHub Pages)
-const CACHE_NAME = 'shadow-srs-v4';
+const CACHE_NAME = 'shadow-srs-v5';
 
 const PRECACHE_ASSETS = [
   './',

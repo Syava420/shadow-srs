@@ -65,6 +65,12 @@ export const StudySession: React.FC<StudySessionProps> = ({
   }, [currentIndex]);
 
   useEffect(() => {
+    return () => {
+      tts.stop();
+    };
+  }, []);
+
+  useEffect(() => {
     if (durationMins <= 0 || isFinished) return;
     const interval = setInterval(() => {
       setSecondsRemaining((prev) => {
@@ -319,7 +325,7 @@ export const StudySession: React.FC<StudySessionProps> = ({
       {/* Main Centered Flashcard (key resets gloss smoothly per card) */}
       <div className="w-full flex justify-center items-center my-auto py-3">
         <FlashCard
-          key={currentCard.id}
+          key={`${currentIndex}-${currentCard.id}`}
           card={currentCard}
           direction={currentDirection}
           isFlipped={isFlipped}

@@ -2,7 +2,7 @@
 
 import React, { useState, useMemo, useEffect } from 'react';
 import { Deck, FlashCard, DirectionMode, AppSettings } from '@/types';
-import { calculateDeckStats, evaluateStageReadiness } from '@/lib/fsrs';
+import { calculateDeckStats, evaluateStageReadiness, wasFirstStudiedToday } from '@/lib/fsrs';
 import { getLocalDateString } from '@/lib/date-utils';
 import { Plus, Search, Layers, ArrowUpDown } from 'lucide-react';
 import { DeckSimulatorModal } from '@/components/modals/DeckSimulatorModal';
@@ -82,12 +82,7 @@ export const DeckView: React.FC<DeckViewProps> = ({
 
   const todayStr = useMemo(() => getLocalDateString(), []);
   const newLearnedToday = useMemo(() => {
-    return deckCards.filter(
-      (c) =>
-        c.fsrsCard?.reps === 1 &&
-        c.lastStudiedAt &&
-        getLocalDateString(new Date(c.lastStudiedAt)) === todayStr
-    ).length;
+    return deckCards.filter((c) => wasFirstStudiedToday(c, todayStr)).length;
   }, [deckCards, todayStr]);
 
   const remainingNewToday = Math.max(0, effectiveDailyNew - newLearnedToday);

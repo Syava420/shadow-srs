@@ -1,5 +1,18 @@
 import { fsrs, createEmptyCard, Rating, Card as FSRSCard, State } from 'ts-fsrs';
 import { FlashCard } from '@/types';
+import { getLocalDateString } from './date-utils';
+
+/**
+ * Safely converts Date | string | number | corrupted legacy value into a valid Date.
+ */
+function toValidDate(value: unknown, fallback: Date): Date {
+  if (value instanceof Date && !Number.isNaN(value.getTime())) return value;
+  if (typeof value === 'string' || typeof value === 'number') {
+    const parsed = new Date(value);
+    if (!Number.isNaN(parsed.getTime())) return parsed;
+  }
+  return fallback;
+}
 
 // Instantiate FSRS engine with optimal parameters
 // enable_short_term: false removes annoying intraday 10-minute traps so cards graduate directly to >= 1 day
@@ -30,11 +43,11 @@ export function scheduleCardReview(
 ): FlashCard {
   const now = new Date();
   
-  // Clean up date objects from serialized JSON if needed
+  // Clean up date objects from serialized JSON if needed (safeguards against corrupted due: {})
   const currentFSRSCard: FSRSCard = {
     ...card.fsrsCard,
-    due: new Date(card.fsrsCard.due),
-    last_review: card.fsrsCard.last_review ? new Date(card.fsrsCard.last_review) : undefined,
+    due: toValidDate(card.fsrsCard?.due, now),
+    last_review: card.fsrsCard?.last_review ? toValidDate(card.fsrsCard.last_review, now) : undefined,
   };
 
   const rating = isRemembered ? Rating.Good : Rating.Again;
@@ -68,13 +81,26 @@ export function isCardNew(card: FlashCard): boolean {
 }
 
 /**
- * Determines if an already learned card is due for review today
+ * Determines if an already learned card is due for review today.
+ * If a non-new card has a corrupted/unparseable `due` field (e.g. legacy `{}`),
+ * treat it as due so it is never silently trapped out of the queue.
  */
 export function isCardDue(card: FlashCard): boolean {
-  if (!card.fsrsCard || !card.fsrsCard.due) return false;
+  if (!card.fsrsCard) return false;
   if ((card.fsrsCard.state ?? State.New) === State.New) return false;
-  const dueDate = new Date(card.fsrsCard.due);
+  if (!card.fsrsCard.due) return true;
+  const dueDate = toValidDate(card.fsrsCard.due, new Date(0));
   return dueDate.getTime() <= Date.now();
+}
+
+/**
+ * Returns true if this card was studied for the very first time on `todayStr`
+ * (even if the user forgot it once and recalled it later in the same session).
+ */
+export function wasFirstStudiedToday(card: FlashCard, todayStr: string): boolean {
+  if (isCardNew(card) || !card.lastStudiedAt) return false;
+  if (getLocalDateString(new Date(card.lastStudiedAt)) !== todayStr) return false;
+  return (card.fsrsCard?.elapsed_days || 0) === 0;
 }
 
 /**
@@ -107,7 +133,7 @@ export function calculateRetrievability(card: FlashCard): number {
   if (state === State.Learning || state === State.Relearning) return 0;
   if (!card.fsrsCard?.last_review || !card.fsrsCard?.stability) return 50;
 
-  const lastReviewTime = new Date(card.fsrsCard.last_review).getTime();
+  const lastReviewTime = toValidDate(card.fsrsCard.last_review, new Date()).getTime();
   const elapsedDays = Math.max(0, (Date.now() - lastReviewTime) / (1000 * 60 * 60 * 24));
   const stability = Math.max(0.1, card.fsrsCard.stability);
 
@@ -126,8 +152,8 @@ export function getNextIntervalText(card: FlashCard, isRemembered: boolean): str
     const now = new Date();
     const currentFSRSCard: FSRSCard = card.fsrsCard ? {
       ...card.fsrsCard,
-      due: new Date(card.fsrsCard.due),
-      last_review: card.fsrsCard.last_review ? new Date(card.fsrsCard.last_review) : undefined,
+      due: toValidDate(card.fsrsCard.due, now),
+      last_review: card.fsrsCard.last_review ? toValidDate(card.fsrsCard.last_review, now) : undefined,
     } : createNewFSRSCard();
     const nextCard = f.repeat(currentFSRSCard, now)[Rating.Good].card;
     const diffMs = new Date(nextCard.due).getTime() - now.getTime();

@@ -350,6 +350,13 @@ export const storage = {
   },
 
   resetAll(): void {
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.removeItem(getKey(STORAGE_KEYS.DELETED_DECKS));
+        localStorage.removeItem(getKey(STORAGE_KEYS.DAILY_NEW_OVERRIDE));
+        localStorage.removeItem('shadow_srs_stage_status');
+      } catch {}
+    }
     this.saveFolders(INITIAL_FOLDERS);
     this.saveDecks(INITIAL_DECKS);
     this.saveCards(INITIAL_CARDS);
