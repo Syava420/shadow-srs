@@ -100,6 +100,7 @@ export const StudySession: React.FC<StudySessionProps> = ({
           accent: settings.voiceAccent,
           gender: settings.voiceGender,
           rate: settings.speechRate,
+          audioUrl: currentCard.audioUrl,
         });
       }, 100);
       return () => clearTimeout(timer);
@@ -131,6 +132,7 @@ export const StudySession: React.FC<StudySessionProps> = ({
       accent: settings.voiceAccent,
       gender: settings.voiceGender,
       rate,
+      audioUrl: currentCard.audioUrl,
     });
   }, [currentCard, settings.voiceAccent, settings.voiceGender, settings.speechRate]);
 

@@ -89,8 +89,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                 : syncStatus === 'syncing'
                 ? `Синхронизация (${syncProgress || 0}%)...`
                 : syncStatus === 'offline'
-                ? 'Офлайн-режим (данные сохранены локально)'
-                : 'Синхронизировать с облаком'
+                ? 'Сохраняется локально в браузере (облако не подключено)'
+                : syncStatus === 'error'
+                ? 'Не удалось подключиться к облаку — данные сохранены локально'
+                : 'Проверить облачную синхронизацию'
             }
             className="p-2 rounded-lg bg-zinc-950 hover:bg-zinc-900 border border-white/[0.08] flex items-center gap-1 transition-colors cursor-pointer"
           >

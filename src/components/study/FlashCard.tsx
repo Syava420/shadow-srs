@@ -122,7 +122,12 @@ export const FlashCard: React.FC<FlashCardProps> = ({
     lastAudioClickRef.current = now;
 
     const rate = isSlow ? Math.max(0.6, speechRate * 0.65) : speechRate;
-    tts.speak(card.back, { accent: voiceAccent, gender: voiceGender, rate });
+    tts.speak(card.back, {
+      accent: voiceAccent,
+      gender: voiceGender,
+      rate,
+      audioUrl: card.audioUrl,
+    });
   };
 
   const handleTouchStart = (e: React.TouchEvent) => {
@@ -380,6 +385,12 @@ export const FlashCard: React.FC<FlashCardProps> = ({
             {isRuToEn && showTranscription && displayTranscription && (
               <p className="text-sm text-zinc-400 mt-2.5 font-mono tracking-wide">
                 {displayTranscription}
+              </p>
+            )}
+
+            {card.gloss && !card.gloss.includes('·') && (
+              <p className="text-xs sm:text-sm text-zinc-400 mt-3 max-w-md leading-relaxed px-3 py-1.5 rounded-lg bg-zinc-950/70 border border-white/[0.06]">
+                {card.gloss}
               </p>
             )}
 

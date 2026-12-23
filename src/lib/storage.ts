@@ -28,15 +28,15 @@ const STORAGE_KEYS = {
 
 export const DEFAULT_SETTINGS: AppSettings = {
   voiceAccent: 'en-US',
-  voiceGender: 'female',
+  voiceGender: 'male',
   speechRate: 1.0,
   autoPlayAudio: true,
-  showImages: true,
+  showImages: false,
   showTranscription: true,
   dailyGoal: 20,
   dailyNewLimit: 20,
   dailyReviewLimit: 100,
-  sessionLimit: 20,
+  sessionLimit: 10,
   sessionDurationMinutes: 0,
 };
 

@@ -90,7 +90,7 @@ export function useShadowApp() {
           (pct) => setSyncProgress(pct)
         )
         .then((ok) => {
-          setSyncStatus(ok ? 'synced' : 'error');
+          setSyncStatus(ok ? 'synced' : 'offline');
           setSyncProgress(undefined);
         });
     };
@@ -104,26 +104,6 @@ export function useShadowApp() {
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
-
-    const currentDecks = storage.getDecks();
-    // Skip auto-fetching 3,000-card Anki JSON in lightweight ?sandbox=1 mode unless requested,
-    // and in normal mode only fetch if not yet imported and not tombstoned.
-    if (
-      !storage.isSandboxMode() &&
-      !currentDecks.some((d) => d.id === 'deck-anki-slova') &&
-      !storage.getDeletedDeckIds().includes('deck-anki-slova')
-    ) {
-      fetch('/api/anki-deck')
-        .then((res) => res.json())
-        .then((data) => {
-          if (data.deck && data.cards) {
-            storage.importDeckAndCards(data.deck, data.cards);
-            refreshData();
-            setSelectedDeckId(data.deck.id);
-          }
-        })
-        .catch((err) => console.error('Auto-load Anki deck error:', err));
-    }
 
     cloudSync
       .sync((pct) => setSyncProgress(pct))

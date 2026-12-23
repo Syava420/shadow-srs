@@ -11,6 +11,7 @@ export interface TTSOptions {
   accent?: 'en-US' | 'en-GB';
   gender?: 'male' | 'female';
   rate?: number; // 0.7 - 1.3
+  audioUrl?: string; // Pre-generated local MP3 (instant, offline, no VPN)
 }
 
 const MALE_VOICE_KEYWORDS = [
@@ -113,6 +114,18 @@ class TTSService {
     return false;
   }
 
+  private async tryPlayLocalAudio(audioUrl: string, rate: number): Promise<boolean> {
+    try {
+      const audio = new Audio(audioUrl);
+      audio.playbackRate = Math.max(0.6, Math.min(1.4, rate));
+      this.currentAudio = audio;
+      await audio.play();
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   /**
    * Speaks the provided text using the highest quality available audio.
    */
@@ -125,10 +138,26 @@ class TTSService {
     const cleanText = text.trim();
     const settings = typeof window !== 'undefined' ? storage.getSettings() : null;
     const accent = options.accent || settings?.voiceAccent || 'en-US';
-    const gender = options.gender || settings?.voiceGender || 'female';
+    const gender = options.gender || settings?.voiceGender || 'male';
     const rate = options.rate ?? settings?.speechRate ?? 1.0;
 
-    // For single vocabulary words (like flashcard backs), try real studio recording first
+    // Priority 0: Pre-generated local Edge Natural MP3 (instant, offline, no VPN)
+    if (options.audioUrl) {
+      this.tryPlayLocalAudio(options.audioUrl, rate).then((played) => {
+        if (!played) {
+          if (/^[a-zA-Z]+$/.test(cleanText)) {
+            this.tryPlayDictionaryWord(cleanText).then((dictPlayed) => {
+              if (!dictPlayed) this.speakLocal(cleanText, accent, gender, rate);
+            });
+          } else {
+            this.speakLocal(cleanText, accent, gender, rate);
+          }
+        }
+      });
+      return;
+    }
+
+    // Priority 1: For single vocabulary words, try real studio recording
     if (/^[a-zA-Z]+$/.test(cleanText)) {
       this.tryPlayDictionaryWord(cleanText).then((played) => {
         if (!played) {

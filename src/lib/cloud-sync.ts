@@ -102,7 +102,12 @@ export const cloudSync = {
       if (onProgress) onProgress(100);
       return true;
     } catch (error) {
-      console.error('Firebase cloud push failed:', error);
+      const code = (error as { code?: string })?.code;
+      if (code === 'permission-denied') {
+        console.info('Firebase sync paused: Firestore rules require auth/update. Using local storage.');
+      } else {
+        console.warn('Firebase cloud push failed:', error);
+      }
       return false;
     }
   },
@@ -178,7 +183,12 @@ export const cloudSync = {
         lastPushedBy: meta.lastPushedBy,
       };
     } catch (error) {
-      console.error('Firebase cloud pull failed:', error);
+      const code = (error as { code?: string })?.code;
+      if (code === 'permission-denied') {
+        console.info('Firebase pull skipped: Firestore rules require auth/update. Using local storage.');
+      } else {
+        console.warn('Firebase cloud pull failed:', error);
+      }
       return null;
     }
   },
@@ -342,7 +352,10 @@ export const cloudSync = {
           }
         },
         (error) => {
-          console.warn('Realtime cloud listener error:', error);
+          const code = (error as { code?: string })?.code;
+          if (code !== 'permission-denied') {
+            console.warn('Realtime cloud listener error:', error);
+          }
         }
       );
 

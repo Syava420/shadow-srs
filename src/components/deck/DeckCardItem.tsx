@@ -33,6 +33,7 @@ export const DeckCardItem: React.FC<DeckCardItemProps> = ({
       accent: settings.voiceAccent,
       gender: settings.voiceGender,
       rate: settings.speechRate,
+      audioUrl: card.audioUrl,
     });
     setTimeout(() => setIsPlaying(false), 900);
   };

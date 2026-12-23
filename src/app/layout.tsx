@@ -13,15 +13,15 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   title: "ShadowSRS",
   description: "Система интервального повторения на базе FSRS и озвучки",
-  manifest: "/manifest.json",
+  manifest: "./manifest.json",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
     title: "ShadowSRS",
   },
   icons: {
-    icon: "/icon.svg",
-    apple: "/icon-192.png",
+    icon: "./icon.svg",
+    apple: "./icon-192.png",
   },
 };
 
@@ -34,7 +34,7 @@ export default function RootLayout({
     <html lang="ru" className="h-full bg-[#09090b] text-[#e4e4e7]">
       <head>
         <meta name="mobile-web-app-capable" content="yes" />
-        <link rel="apple-touch-icon" href="/icon-192.png" />
+        <link rel="apple-touch-icon" href="./icon-192.png" />
       </head>
       <body className="min-h-full flex flex-col bg-[#09090b] text-[#e4e4e7] antialiased">
         <PwaRegister />
