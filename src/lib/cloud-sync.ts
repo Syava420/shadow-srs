@@ -211,14 +211,14 @@ export const cloudSync = {
       const localTime = storage.getLastUpdatedAt();
       const deletedDeckIds = storage.getDeletedDeckIds();
 
-      // Case 1: Cloud is empty, push local to cloud
+      // Case 1: Cloud is empty (or unreachable), attempt to push local to cloud
       if (!cloudData) {
         if (localCards.length > 0) {
           const now = storage.touch();
-          await this.pushToCloud(localFolders, localDecks, localCards, localStats, localSettings, now, onProgress);
-          return { success: true, pulled: false, pushed: true };
+          const ok = await this.pushToCloud(localFolders, localDecks, localCards, localStats, localSettings, now, onProgress);
+          return { success: ok, pulled: false, pushed: ok };
         }
-        return { success: true, pulled: false, pushed: false };
+        return { success: false, pulled: false, pushed: false };
       }
 
       // Filter out any tombstoned decks or cards
@@ -230,8 +230,8 @@ export const cloudSync = {
       if (localCards.length > cleanCloudCards.length && (localCards.length - cleanCloudCards.length > 10)) {
         console.warn('Local has more cards than cloud. Pushing local to cloud.');
         const now = storage.touch();
-        await this.pushToCloud(localFolders, localDecks, localCards, localStats, localSettings, now, onProgress);
-        return { success: true, pulled: false, pushed: true };
+        const ok = await this.pushToCloud(localFolders, localDecks, localCards, localStats, localSettings, now, onProgress);
+        return { success: ok, pulled: false, pushed: ok };
       }
 
       const cloudTime = cloudData.updatedAt || 0;
@@ -266,7 +266,7 @@ export const cloudSync = {
       // Case 3: Local has newer changes made offline
       if (localTime > cloudTime || (localTime === 0 && localCards.length > 0)) {
         const now = localTime || storage.touch();
-        await this.pushToCloud(
+        const ok = await this.pushToCloud(
           localFolders,
           localDecks,
           localCards,
@@ -275,7 +275,7 @@ export const cloudSync = {
           now,
           onProgress
         );
-        return { success: true, pulled: false, pushed: true };
+        return { success: ok, pulled: false, pushed: ok };
       }
 
       // Case 4: Already identical

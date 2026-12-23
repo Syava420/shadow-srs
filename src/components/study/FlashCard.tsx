@@ -73,6 +73,7 @@ export const FlashCard: React.FC<FlashCardProps> = ({
   );
 
   useEffect(() => {
+    if (card.gloss && card.gloss.trim()) return;
     let isCancelled = false;
     enrichGlossOnline(card.back).then((res) => {
       if (!isCancelled && res) {
@@ -82,7 +83,7 @@ export const FlashCard: React.FC<FlashCardProps> = ({
     return () => {
       isCancelled = true;
     };
-  }, [card.id, card.back]);
+  }, [card.id, card.back, card.gloss]);
 
   const enrichedGloss = enrichedResult?.cardId === card.id ? enrichedResult.gloss : null;
 

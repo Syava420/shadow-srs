@@ -71,9 +71,9 @@ export const Navbar: React.FC<NavbarProps> = ({
               <span className="text-zinc-500">повт</span>
             </span>
 
-            <span className="text-zinc-800 hidden xs:inline sm:inline">·</span>
+            <span className="text-zinc-800 hidden sm:inline">·</span>
 
-            <span className="hidden xs:flex sm:flex items-center gap-1" title="Новых карточек в колоде">
+            <span className="hidden sm:flex items-center gap-1" title="Новых карточек в колоде">
               <span className="text-zinc-200 font-medium">{newCount}</span>
               <span className="text-zinc-500">нов</span>
             </span>
