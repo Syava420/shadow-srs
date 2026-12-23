@@ -56,6 +56,8 @@ export default function HomePage() {
   if (activeStudyDeck) {
     return (
       <StudySession
+        deckId={activeStudyDeck.id}
+        deckName={activeStudyDeck.name}
         cards={app.cards.filter((c) => c.deckId === activeStudyDeck.id)}
         settings={app.settings}
         effectiveDailyNew={app.effectiveDailyNewLimit}

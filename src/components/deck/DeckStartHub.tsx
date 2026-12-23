@@ -1,10 +1,10 @@
 'use client';
 
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Deck, AppSettings, DirectionMode } from '@/types';
-import { calculateDeckStats } from '@/lib/fsrs';
+import { calculateDeckStats, StageReadiness } from '@/lib/fsrs';
 import { BatchComposition } from './deck-helpers';
-import { Play, Pencil, Trash2 } from 'lucide-react';
+import { Play, Pencil, Trash2, CheckCircle2, Copy, Check } from 'lucide-react';
 
 interface DeckStartHubProps {
   deck: Deck;
@@ -22,6 +22,7 @@ interface DeckStartHubProps {
   onOpenSimulator: () => void;
   onEditDeck?: (deck: Deck) => void;
   onDeleteDeck?: (deckId: string) => void;
+  stageReadiness: StageReadiness;
 }
 
 export const DeckStartHub: React.FC<DeckStartHubProps> = ({
@@ -40,7 +41,18 @@ export const DeckStartHub: React.FC<DeckStartHubProps> = ({
   onOpenSimulator,
   onEditDeck,
   onDeleteDeck,
+  stageReadiness,
 }) => {
+  const [copiedReport, setCopiedReport] = useState(false);
+
+  const handleCopyReport = () => {
+    const statusText = stageReadiness.isReadyForNextPack ? 'ГОТОВО' : 'В ПРОЦЕССЕ';
+    const line = `ShadowSRS: ${stageReadiness.deckName} — ${statusText} (выучено ${stageReadiness.masteredCount}/${stageReadiness.total}, начато ${stageReadiness.activeCount}, новых ${stageReadiness.newCount}, слабых трудных ${stageReadiness.weakDifficultCount})`;
+    navigator.clipboard?.writeText(line).then(() => {
+      setCopiedReport(true);
+      setTimeout(() => setCopiedReport(false), 2000);
+    }).catch(() => {});
+  };
   const baseDailyNew = settings.dailyNewLimit ?? 20;
 
   const todayPresets = useMemo(() => {
@@ -48,7 +60,6 @@ export const DeckStartHub: React.FC<DeckStartHubProps> = ({
     return Array.from(set).sort((a, b) => a - b);
   }, [baseDailyNew]);
 
-  const progressPercent = Math.round((stats.activeCount / Math.max(1, stats.total)) * 100);
   const plannedCount = studyBatchBreakdown.reviews + studyBatchBreakdown.news;
   const startLabel =
     stats.total === 0
@@ -257,12 +268,32 @@ export const DeckStartHub: React.FC<DeckStartHubProps> = ({
         </div>
       </div>
 
-      {/* Row 5: Quiet Mastery Bar + Pace Forecast */}
-      <div className="pt-2 border-t border-white/[0.06] space-y-2">
-        <div className="flex items-center justify-between text-xs">
-          <span className="text-zinc-400 tabular-nums">
-            Освоено: <strong className="text-zinc-200 font-mono">{stats.activeCount} / {stats.total}</strong> ({progressPercent}%)
-          </span>
+      {/* Row 5: Real Long-Term Mastery Bar + Stage Readiness */}
+      <div
+        className={`pt-3 border-t space-y-2.5 ${
+          stageReadiness.isReadyForNextPack
+            ? 'border-emerald-500/30'
+            : 'border-white/[0.06]'
+        }`}
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="flex items-center gap-3 tabular-nums flex-wrap">
+            <span className="text-zinc-400">
+              Выучено:{' '}
+              <strong
+                className={`font-mono ${
+                  stageReadiness.isReadyForNextPack ? 'text-emerald-300' : 'text-zinc-100'
+                }`}
+              >
+                {stageReadiness.masteredCount} / {stageReadiness.total}
+              </strong>{' '}
+              <span className="text-zinc-500">({stageReadiness.masteryPercent}%)</span>
+            </span>
+            <span className="text-[11px] text-zinc-500 font-mono">
+              начато: {stageReadiness.activeCount}
+            </span>
+          </div>
+
           <button
             type="button"
             onClick={onOpenSimulator}
@@ -272,11 +303,62 @@ export const DeckStartHub: React.FC<DeckStartHubProps> = ({
           </button>
         </div>
 
-        <div className="w-full h-1.5 rounded-full bg-zinc-900 overflow-hidden">
+        {/* Dual progress bar: zinc-700 = started, white/emerald = truly learned (≥10d FSRS), tick = 85% gate */}
+        <div className="relative w-full h-1.5 rounded-full bg-zinc-900 overflow-hidden">
           <div
-            className="h-full bg-zinc-300 rounded-full transition-all duration-500"
-            style={{ width: `${progressPercent}%` }}
+            className="absolute inset-y-0 left-0 bg-zinc-700/80 rounded-full transition-all duration-500"
+            style={{ width: `${stageReadiness.activePercent}%` }}
           />
+          <div
+            className={`absolute inset-y-0 left-0 rounded-full transition-all duration-500 ${
+              stageReadiness.isReadyForNextPack ? 'bg-emerald-400' : 'bg-zinc-200'
+            }`}
+            style={{ width: `${stageReadiness.masteryPercent}%` }}
+          />
+          {stageReadiness.total >= 20 && (
+            <div
+              className="absolute inset-y-0 w-px bg-zinc-400/70"
+              style={{ left: '85%' }}
+              title="Порог перехода: 85% в долговременной памяти"
+            />
+          )}
+        </div>
+
+        {/* Stage Readiness Banner */}
+        <div
+          className={`flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl border text-[11px] sm:text-xs ${
+            stageReadiness.isReadyForNextPack
+              ? 'bg-emerald-950/30 border-emerald-500/35 text-emerald-200'
+              : 'bg-zinc-950/70 border-white/[0.06] text-zinc-400'
+          }`}
+        >
+          <span className="flex items-center gap-1.5 min-w-0">
+            {stageReadiness.isReadyForNextPack && (
+              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+            )}
+            <span className="leading-snug">{stageReadiness.message}</span>
+          </span>
+
+          {stageReadiness.isReadyForNextPack && (
+            <button
+              type="button"
+              onClick={handleCopyReport}
+              className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-200 text-[11px] font-medium transition-colors cursor-pointer shrink-0"
+              title="Скопировать статус, чтобы отправить в чат за следующими 100 словами"
+            >
+              {copiedReport ? (
+                <>
+                  <Check className="w-3 h-3" />
+                  <span>Скопировано</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="w-3 h-3" />
+                  <span>Статус для чата</span>
+                </>
+              )}
+            </button>
+          )}
         </div>
       </div>
     </section>

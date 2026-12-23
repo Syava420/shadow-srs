@@ -2,13 +2,15 @@
 
 import React, { useEffect } from 'react';
 import confetti from 'canvas-confetti';
-import { CheckCheck, ArrowLeft, RotateCcw } from 'lucide-react';
+import { CheckCheck, ArrowLeft, RotateCcw, CheckCircle2 } from 'lucide-react';
+import { StageReadiness } from '@/lib/fsrs';
 
 interface StudySummaryProps {
   totalReviewed: number;
   rememberedCount: number;
   timeSpentMinutes?: number;
   unresolvedCount?: number;
+  stageReadiness?: StageReadiness;
   onReviewForgotten?: () => void;
   onExit: () => void;
   onRestart: () => void;
@@ -19,6 +21,7 @@ export const StudySummary: React.FC<StudySummaryProps> = ({
   rememberedCount,
   timeSpentMinutes,
   unresolvedCount = 0,
+  stageReadiness,
   onReviewForgotten,
   onExit,
   onRestart,
@@ -66,6 +69,21 @@ export const StudySummary: React.FC<StudySummaryProps> = ({
           </div>
         </div>
       </div>
+
+      {stageReadiness && (
+        <div
+          className={`w-full max-w-xs mb-5 p-3 rounded-xl border text-xs flex items-center justify-center gap-2 ${
+            stageReadiness.isReadyForNextPack
+              ? 'bg-emerald-950/35 border-emerald-500/40 text-emerald-200'
+              : 'bg-zinc-950 border-white/[0.06] text-zinc-400'
+          }`}
+        >
+          {stageReadiness.isReadyForNextPack && (
+            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+          )}
+          <span className="leading-snug">{stageReadiness.message}</span>
+        </div>
+      )}
 
       {unresolvedCount > 0 && (
         <div className="w-full max-w-xs mb-6 p-3 rounded-xl bg-zinc-900 border border-white/[0.08] text-xs text-zinc-300 flex items-center justify-center gap-2">

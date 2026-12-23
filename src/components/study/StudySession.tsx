@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { FlashCard as FlashCardType, AppSettings, DirectionMode } from '@/types';
-import { scheduleCardReview } from '@/lib/fsrs';
+import { scheduleCardReview, evaluateStageReadiness } from '@/lib/fsrs';
 import { storage } from '@/lib/storage';
 import { tts } from '@/lib/tts';
 import { FlashCard } from './FlashCard';
@@ -15,6 +15,8 @@ import { X, Pencil, Clock } from 'lucide-react';
 export type { DirectionMode };
 
 interface StudySessionProps {
+  deckId?: string;
+  deckName?: string;
   cards: FlashCardType[];
   settings: AppSettings;
   effectiveDailyNew: number;
@@ -27,6 +29,8 @@ interface StudySessionProps {
 }
 
 export const StudySession: React.FC<StudySessionProps> = ({
+  deckId = 'deck',
+  deckName = 'Колода',
   cards,
   settings,
   effectiveDailyNew,
@@ -227,6 +231,7 @@ export const StudySession: React.FC<StudySessionProps> = ({
   }, [cards, directionMode, forgottenCardIds, handleRestart]);
 
   if (isFinished || !currentCard) {
+    const stageReadiness = evaluateStageReadiness(cards, deckId, deckName);
     return (
       <div className="fixed inset-0 z-50 bg-[#09090b] flex flex-col justify-center items-center">
         <StudySummary
@@ -234,6 +239,7 @@ export const StudySession: React.FC<StudySessionProps> = ({
           rememberedCount={rememberedCount}
           timeSpentMinutes={durationMins > 0 ? durationMins : undefined}
           unresolvedCount={forgottenCardIds.size}
+          stageReadiness={stageReadiness}
           onReviewForgotten={handleReviewForgotten}
           onExit={onExit}
           onRestart={handleRestart}

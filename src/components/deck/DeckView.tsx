@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { Deck, FlashCard, DirectionMode, AppSettings } from '@/types';
-import { calculateDeckStats } from '@/lib/fsrs';
+import { calculateDeckStats, evaluateStageReadiness } from '@/lib/fsrs';
 import { getLocalDateString } from '@/lib/date-utils';
 import { Plus, Search, Layers, ArrowUpDown } from 'lucide-react';
 import { DeckSimulatorModal } from '@/components/modals/DeckSimulatorModal';
@@ -67,6 +67,18 @@ export const DeckView: React.FC<DeckViewProps> = ({
 
   const deckCards = useMemo(() => cards.filter((c) => c.deckId === deck.id), [cards, deck.id]);
   const stats = useMemo(() => calculateDeckStats(deckCards), [deckCards]);
+  const stageReadiness = useMemo(
+    () => evaluateStageReadiness(deckCards, deck.id, deck.name),
+    [deckCards, deck.id, deck.name]
+  );
+
+  // Persist stage readiness snapshot so external tools (ADB / backup) always know if ready for next 100 words
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      localStorage.setItem('shadow_srs_stage_status', JSON.stringify(stageReadiness));
+    } catch {}
+  }, [stageReadiness]);
 
   const todayStr = useMemo(() => getLocalDateString(), []);
   const newLearnedToday = useMemo(() => {
@@ -134,6 +146,7 @@ export const DeckView: React.FC<DeckViewProps> = ({
         onOpenSimulator={() => setIsSimulatorOpen(true)}
         onEditDeck={onEditDeck}
         onDeleteDeck={onDeleteDeck}
+        stageReadiness={stageReadiness}
       />
 
       {/* 2. Filter Tabs + Search + Sort */}

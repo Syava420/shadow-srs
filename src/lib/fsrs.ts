@@ -197,4 +197,82 @@ export function calculateDeckStats(cards: FlashCard[]) {
   };
 }
 
+export interface StageReadiness {
+  deckId: string;
+  deckName: string;
+  total: number;
+  activeCount: number;        // seen at least once (state !== New)
+  masteredCount: number;      // truly learned: mastery >= 75% (stability >= 10 days)
+  newCount: number;           // untouched (state === New)
+  weakDifficultCount: number; // lapses >= 3 and still below 75% mastery
+  targetMastered: number;     // 85% threshold (85 out of 100)
+  maxWeakDifficult: number;   // max allowed weak difficult words (5 for 100)
+  masteryPercent: number;
+  activePercent: number;
+  isReadyForNextPack: boolean;
+  stage: 'learning' | 'consolidating' | 'fixing_weak' | 'ready';
+  message: string;
+  updatedAt: number;
+}
+
+/**
+ * Evaluates whether the user has TRULY learned this deck (not just clicked through once)
+ * and is ready to move on to the next 100-word pack.
+ */
+export function evaluateStageReadiness(
+  cards: FlashCard[],
+  deckId: string,
+  deckName: string
+): StageReadiness {
+  const stats = calculateDeckStats(cards);
+  const total = stats.total;
+  const targetMastered = Math.max(1, Math.ceil(total * 0.85));
+  const maxWeakDifficult = Math.max(2, Math.floor(total * 0.05));
+
+  const weakDifficultCount = cards.filter(
+    (c) => isCardDifficult(c) && calculateMasteryPercent(c) < 75
+  ).length;
+
+  const masteryPercent = total > 0 ? Math.round((stats.masteredCount / total) * 100) : 0;
+  const activePercent = total > 0 ? Math.round((stats.activeCount / total) * 100) : 0;
+
+  let stage: StageReadiness['stage'] = 'learning';
+  let message = '';
+
+  if (total < 20) {
+    stage = 'learning';
+    message = `В колоде ${total} слов (выучено в долгую: ${stats.masteredCount})`;
+  } else if (stats.newCount > 0) {
+    stage = 'learning';
+    message = `До след. сотни: закрепить ${stats.masteredCount}/${targetMastered} (новых: ${stats.newCount})`;
+  } else if (stats.masteredCount < targetMastered) {
+    stage = 'consolidating';
+    message = `Все прошёл, но в долгую выучено ${stats.masteredCount}/${targetMastered} — добирай повторы`;
+  } else if (weakDifficultCount > maxWeakDifficult) {
+    stage = 'fixing_weak';
+    message = `Почти готово: выучено ${stats.masteredCount}/${total}, добей трудные (${weakDifficultCount} шт., нужно ≤ ${maxWeakDifficult})`;
+  } else {
+    stage = 'ready';
+    message = `Пора на следующие 100 слов: выучено ${stats.masteredCount}/${total} в долгую`;
+  }
+
+  return {
+    deckId,
+    deckName,
+    total,
+    activeCount: stats.activeCount,
+    masteredCount: stats.masteredCount,
+    newCount: stats.newCount,
+    weakDifficultCount,
+    targetMastered,
+    maxWeakDifficult,
+    masteryPercent,
+    activePercent,
+    isReadyForNextPack: stage === 'ready',
+    stage,
+    message,
+    updatedAt: Date.now(),
+  };
+}
+
 export { State };
